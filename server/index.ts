@@ -1,6 +1,7 @@
 import crypto from 'crypto';
 import 'dotenv/config';
 import express from 'express';
+import { webhookCallback } from 'grammy';
 import fs from 'fs';
 import path from 'path';
 import { createBot, registerBotCommands } from './bot.ts';
@@ -466,13 +467,30 @@ async function main(): Promise<void> {
     });
   }
 
+  const bot = createBot(botToken);
+  await registerBotCommands(bot);
+  const publicAppUrl = (process.env.MINI_APP_URL || '').replace(/\/$/, '');
+  const useWebhook = process.env.NODE_ENV === 'production' && publicAppUrl.startsWith('https://');
+  const webhookSecret = crypto.createHash('sha256').update(`telegram-webhook:${botToken}`).digest('hex');
+
+  if (useWebhook) {
+    const webhookPath = '/api/telegram/webhook';
+    app.post(webhookPath, webhookCallback(bot, 'express', { secretToken: webhookSecret }));
+  }
+
   const apiPort = Number(process.env.PORT || process.env.API_PORT || 3001);
   app.listen(apiPort, () => {
     console.log(`Express API listening on http://localhost:${apiPort}`);
   });
 
-  const bot = createBot(botToken);
-  await registerBotCommands(bot);
+  if (useWebhook) {
+    await bot.api.setWebhook(`${publicAppUrl}/api/telegram/webhook`, {
+      secret_token: webhookSecret,
+    });
+    console.log(`Telegram webhook enabled for @${process.env.BOT_USERNAME || 'medical_esp_bot'}`);
+    return;
+  }
+
   await bot.start({
     onStart: (botInfo) => {
       console.log(`Telegram bot started as @${botInfo.username} (id: ${botInfo.id})`);

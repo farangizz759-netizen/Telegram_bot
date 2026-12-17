@@ -240,6 +240,7 @@ async function showAdminMenu(ctx: Context): Promise<void> {
 export async function registerBotCommands(bot: Bot): Promise<void> {
   await bot.api.setMyCommands([
     { command: 'start', description: 'Botni ishga tushirish / Asosiy menyu' },
+    { command: 'myid', description: 'Telegram ID raqamimni ko\u2018rish' },
     { command: 'shop', description: "Do'konni ochish (Mini App)" },
     { command: 'library', description: 'Kutubxonani ochish (Mini App)' },
     { command: 'profile', description: 'Mening profilim va balansim' },
@@ -264,6 +265,7 @@ export async function registerBotCommands(bot: Bot): Promise<void> {
 
 export function createBot(token: string): Bot {
   const bot = new Bot(token);
+  const broadcastDrafts = new Map<number, string>();
 
   bot.command('start', async (ctx) => {
     const from = ctx.from;
@@ -327,6 +329,16 @@ export function createBot(token: string): Bot {
     if (user) await showProfile(ctx, user);
   });
 
+  bot.command('myid', async (ctx) => {
+    if (!ctx.from) return;
+    const user = ensureCtxUser(ctx);
+    if (!user) return;
+    await ctx.reply(
+      `🆔 Telegram ID: <code>${user.telegramId}</code>${user.username ? `\n👤 Username: @${escapeHtml(user.username)}` : ''}`,
+      { parse_mode: 'HTML' },
+    );
+  });
+
   bot.command('referral', async (ctx) => {
     const user = ensureCtxUser(ctx);
     if (user) await showReferral(ctx, user);
@@ -388,6 +400,7 @@ export function createBot(token: string): Bot {
     await ctx.answerCallbackQuery();
     const user = ensureCtxUser(ctx);
     if (!user || !isAdminUser(user.telegramId, user.username)) return;
+    broadcastDrafts.delete(user.telegramId);
     updateUser(user.telegramId, { awaitingInput: null });
     await showAdminMenu(ctx);
   });
@@ -396,13 +409,58 @@ export function createBot(token: string): Bot {
     await ctx.answerCallbackQuery();
     const user = ensureCtxUser(ctx);
     if (!user || !isAdminUser(user.telegramId, user.username)) return;
+    broadcastDrafts.delete(user.telegramId);
     updateUser(user.telegramId, { awaitingInput: 'admin_broadcast' });
     const kb = new InlineKeyboard().text('❌ Bekor qilish', 'admin_menu');
     await editOrReply(
       ctx,
-      '📢 Barcha foydalanuvchilarga yuboriladigan xabar matnini kiriting:',
+      '📢 Barcha foydalanuvchilarga yuboriladigan xabar matnini yuboring.\n\nYuborishdan oldin xabarni ko‘rib, tasdiqlaysiz.',
       kb,
     );
+  });
+
+  bot.callbackQuery('admin_broadcast_send', async (ctx) => {
+    await ctx.answerCallbackQuery();
+    const user = ensureCtxUser(ctx);
+    if (!user || !isAdminUser(user.telegramId, user.username)) return;
+    const draft = broadcastDrafts.get(user.telegramId);
+    if (!draft || user.awaitingInput !== 'admin_broadcast_confirm') {
+      await editOrReply(ctx, '⏳ Xabar loyihasi topilmadi. Admin menyudan qayta boshlang.', new InlineKeyboard().text('⬅️ Admin menyu', 'admin_menu'));
+      return;
+    }
+
+    broadcastDrafts.delete(user.telegramId);
+    updateUser(user.telegramId, { awaitingInput: null });
+    const recipients = getAllUsers();
+    let sent = 0;
+    let failed = 0;
+    for (const [index, target] of recipients.entries()) {
+      try {
+        await bot.api.sendMessage(target.telegramId, draft);
+        sent++;
+      } catch {
+        failed++;
+      }
+      // Keep bulk delivery below Telegram's usual broadcast rate limit.
+      if (index < recipients.length - 1) {
+        await new Promise((resolve) => setTimeout(resolve, 50));
+      }
+    }
+
+    await editOrReply(
+      ctx,
+      `✅ Ommaviy xabar yakunlandi.\nJami: <b>${recipients.length}</b>\nYuborildi: <b>${sent}</b>\nYetib bormadi: <b>${failed}</b>`,
+      new InlineKeyboard().text('⬅️ Admin menyu', 'admin_menu'),
+    );
+  });
+
+  bot.callbackQuery('admin_broadcast_cancel', async (ctx) => {
+    await ctx.answerCallbackQuery('Xabar yuborilmadi');
+    const user = ensureCtxUser(ctx);
+    if (!user || !isAdminUser(user.telegramId, user.username)) return;
+    broadcastDrafts.delete(user.telegramId);
+    updateUser(user.telegramId, { awaitingInput: null });
+    await showAdminMenu(ctx);
   });
 
   bot.callbackQuery('admin_add_coins', async (ctx) => {
@@ -593,21 +651,20 @@ export function createBot(token: string): Bot {
     const inputType = user.awaitingInput;
 
     if (inputType === 'admin_broadcast' && isAdminUser(user.telegramId, user.username)) {
-      updateUser(user.telegramId, { awaitingInput: null });
-      const users = getAllUsers();
-      let sent = 0;
-      let failed = 0;
-      for (const target of users) {
-        try {
-          await bot.api.sendMessage(target.telegramId, ctx.message.text);
-          sent++;
-        } catch {
-          failed++;
-        }
+      const draft = ctx.message.text.trim();
+      if (!draft) {
+        await ctx.reply('⚠️ Xabar bo‘sh. Matn yuboring yoki bekor qiling.');
+        return;
       }
-      await ctx.reply(`✅ Broadcast yakunlandi.\nYuborildi: <b>${sent}</b>, Xato: <b>${failed}</b>`, {
+      broadcastDrafts.set(user.telegramId, draft);
+      updateUser(user.telegramId, { awaitingInput: 'admin_broadcast_confirm' });
+      const preview = draft.length > 2500 ? `${draft.slice(0, 2500)}…\n\n(Oldindan ko‘rish qisqartirildi)` : draft;
+      await ctx.reply(`🔎 <b>Xabar oldindan ko‘rishi:</b>\n\n${escapeHtml(preview)}\n\n👥 Qabul qiluvchilar: <b>${getAllUsers().length}</b> ta\n\nYuborishni tasdiqlaysizmi?`, {
         parse_mode: 'HTML',
-        reply_markup: new InlineKeyboard().text('⬅️ Admin menyu', 'admin_menu'),
+        reply_markup: new InlineKeyboard()
+          .text('✅ Ha, yuborish', 'admin_broadcast_send')
+          .row()
+          .text('❌ Bekor qilish', 'admin_broadcast_cancel'),
       });
       return;
     }

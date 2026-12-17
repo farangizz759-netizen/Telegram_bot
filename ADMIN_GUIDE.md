@@ -31,11 +31,15 @@ Botga kirib `/admin` buyrug'ini yuboring. Asosiy ekranda jonli statistika ko'rin
 
 | Tugma | Vazifasi | Qanday ishlatiladi |
 | :--- | :--- | :--- |
-| **📢 Broadcast (Xabar yuborish)** | Barcha foydalanuvchilarga ommaviy xabar yuborish | Tugmani bosing → xabar matnini yuboring → bot barcha userlarga tarqatib, `Yuborildi / Xato` hisobotini beradi. |
+| **📢 Broadcast (Xabar yuborish)** | Barcha foydalanuvchilarga ommaviy xabar yuborish | Tugmani bosing → matn yuboring → oldindan ko‘rishni tekshiring → `Ha, yuborish` bilan tasdiqlang yoki bekor qiling. Yakunda yetkazilgan va yetib bormagan xabarlar soni chiqadi. |
 | **💊 MedCoin qo'shish / ayirish** | Foydalanuvchi balansini o'zgartirish | Tugmani bosing → `ID` yoki `@username` va miqdorni yozing. <br>Misollar: `@Xusanov_0809 +500` yoki `506524619 -100`. <br>Foydalanuvchiga ham yangi balans haqida xabar boradi. |
 | **💬 Fikrlar va takliflar** | Oxirgi 10 ta murojaatni ko'rish | Foydalanuvchilar `Qo'llanma` → `Savol/taklif` va `Kitob taklif qilish` orqali yuborgan xabarlarni ko'rsatadi. |
 | **🎲 G'olibni aniqlash** | Haftalik tanlov g'olibini tanlash | `5+` referal shartini bajargan foydalanuvchilar orasidan tasodifiy 1 ta g'olibni tanlaydi (agar 5+ referalli user bo'lmasa, barcha userlar orasidan tanlaydi). |
 | **📊 Web Admin Panel** | Mini App ichidagi Admin oynasini ochish | To'g'ridan-to'g'ri Mini App'ning `?tab=admin` bo'limini ochadi. |
+
+### Qulay buyruq
+
+- **`/myid`** — Telegram ID raqamingizni ko‘rsatadi. Bu raqamni `.env` dagi `ADMIN_IDS` ga qo‘shib, admin huquqini aniq ID orqali sozlashingiz mumkin.
 
 ---
 

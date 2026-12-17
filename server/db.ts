@@ -17,7 +17,13 @@ export interface UserRecord {
   readingMinutesToday: number;
   totalReadingMinutes: number;
   onboardingDone: boolean;
-  awaitingInput: null | 'feedback' | 'book_suggestion' | 'admin_broadcast' | 'admin_add_coins';
+  awaitingInput:
+    | null
+    | 'feedback'
+    | 'book_suggestion'
+    | 'admin_broadcast'
+    | 'admin_broadcast_confirm'
+    | 'admin_add_coins';
   createdAt: string;
   updatedAt: string;
 }

@@ -1,18 +1,33 @@
-import { useEffect, useState } from 'react';
-import { AdminSheet } from './components/AdminSheet';
+import { Suspense, lazy, useEffect, useState } from 'react';
 import { BottomNav } from './components/BottomNav';
 import { HomeScreen } from './components/HomeScreen';
-import {
-  InteractiveSheets,
-  type BattleSectionItem,
-  type ServerBattle,
+import type {
+  BattleSectionItem,
+  ServerBattle,
 } from './components/InteractiveSheets';
-import { LanguageSheet } from './components/LanguageSheet';
-import { LeaderboardScreen } from './components/LeaderboardScreen';
-import { LibraryScreen } from './components/LibraryScreen';
-import { ProfileScreen } from './components/ProfileScreen';
-import { ShopScreen } from './components/ShopScreen';
 import { TopHeader } from './components/TopHeader';
+
+const AdminSheet = lazy(() =>
+  import('./components/AdminSheet').then((m) => ({ default: m.AdminSheet })),
+);
+const InteractiveSheets = lazy(() =>
+  import('./components/InteractiveSheets').then((m) => ({ default: m.InteractiveSheets })),
+);
+const LanguageSheet = lazy(() =>
+  import('./components/LanguageSheet').then((m) => ({ default: m.LanguageSheet })),
+);
+const LeaderboardScreen = lazy(() =>
+  import('./components/LeaderboardScreen').then((m) => ({ default: m.LeaderboardScreen })),
+);
+const LibraryScreen = lazy(() =>
+  import('./components/LibraryScreen').then((m) => ({ default: m.LibraryScreen })),
+);
+const ProfileScreen = lazy(() =>
+  import('./components/ProfileScreen').then((m) => ({ default: m.ProfileScreen })),
+);
+const ShopScreen = lazy(() =>
+  import('./components/ShopScreen').then((m) => ({ default: m.ShopScreen })),
+);
 import { LANGUAGE_OPTIONS, TRANSLATIONS } from './data/i18n';
 import {
   INITIAL_NOTIFICATIONS,
@@ -121,6 +136,21 @@ export default function App() {
   const [serverEnglishLessons, setServerEnglishLessons] = useState<any[]>([]);
   const [serverWordPuzzles, setServerWordPuzzles] = useState<any[]>([]);
   const [serverSpinSegments, setServerSpinSegments] = useState<any[]>([]);
+  const [bootProgress, setBootProgress] = useState(0);
+  const [bootDone, setBootDone] = useState(false);
+
+  useEffect(() => {
+    let current = 0;
+    const timer = setInterval(() => {
+      current = Math.min(100, current + (current < 70 ? 12 : current < 92 ? 6 : 4));
+      setBootProgress(current);
+      if (current >= 100) {
+        clearInterval(timer);
+        setTimeout(() => setBootDone(true), 220);
+      }
+    }, 35);
+    return () => clearInterval(timer);
+  }, []);
   const [battleProgress, setBattleProgress] = useState<Record<string, string[]>>({});
   const [realLeaderboard, setRealLeaderboard] = useState<LeaderboardEntry[]>([]);
   const [activeTab, setActiveTab] = useState<TabId>(getInitialTab);
@@ -539,6 +569,13 @@ export default function App() {
               : 'pb-24 lg:px-6 lg:pb-8'
           }`}
         >
+          <Suspense
+            fallback={
+              <div className="flex h-40 items-center justify-center">
+                <div className="h-6 w-6 animate-spin rounded-full border-2 border-emerald-500 border-t-transparent" />
+              </div>
+            }
+          >
           {activeTab === 'home' && (
             <HomeScreen
               leaves={state.leaves}
@@ -634,6 +671,7 @@ export default function App() {
               onOpenSheet={(sheet) => setActiveSheet(sheet)}
             />
           )}
+          </Suspense>
         </main>
 
         <BottomNav
@@ -657,7 +695,8 @@ export default function App() {
         onClose={() => setActiveSheet(null)}
       />
 
-      <InteractiveSheets
+      <Suspense fallback={null}>
+        <InteractiveSheets
         activeSheet={activeSheet}
         englishLessons={serverEnglishLessons}
         wordPuzzles={serverWordPuzzles}
@@ -772,6 +811,31 @@ export default function App() {
         onGamesChanged={loadCatalog}
         onToast={showToast}
       />
+      </Suspense>
+
+      {!bootDone && (
+        <div
+          className={`fixed inset-0 z-[100] flex flex-col items-center justify-center bg-[#0B101B] text-white transition-opacity duration-300 ${
+            bootProgress >= 100 ? 'opacity-0 pointer-events-none' : 'opacity-100'
+          }`}
+        >
+          <div className="relative flex h-20 w-20 items-center justify-center rounded-3xl border border-emerald-500/30 bg-emerald-500/10 shadow-[0_0_40px_rgba(16,185,129,0.25)]">
+            <span className="text-3xl animate-bounce">📚</span>
+          </div>
+          <p className="mt-5 font-display text-lg font-bold tracking-wide text-white">
+            Book Club
+          </p>
+          <div className="mt-4 h-2 w-52 overflow-hidden rounded-full bg-white/10">
+            <div
+              className="h-full rounded-full bg-gradient-to-r from-emerald-400 to-teal-300 transition-all duration-75"
+              style={{ width: `${bootProgress}%` }}
+            />
+          </div>
+          <p className="mt-2 font-mono text-xs font-bold text-emerald-400">
+            {bootProgress}%
+          </p>
+        </div>
+      )}
     </div>
   );
 }

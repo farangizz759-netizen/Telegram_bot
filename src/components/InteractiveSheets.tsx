@@ -813,8 +813,8 @@ export function InteractiveSheets({
                       </button>
                     </div>
                     {expandedEngId === lesson.id && (
-                      <div className="mt-3 rounded-xl border border-slate-200 dark:border-white/10 bg-white dark:bg-[#0B101B] p-3 text-xs text-slate-700 dark:text-slate-300 space-y-2">
-                        <p>{lesson.summary}</p>
+                      <div className="mt-3 rounded-xl border border-slate-200 dark:border-white/10 bg-white dark:bg-[#0B101B] p-3.5 text-[13px] leading-relaxed text-slate-700 dark:text-slate-200 space-y-2.5">
+                        <p className="whitespace-pre-wrap">{lesson.summary}</p>
                         {Array.isArray(lesson.vocabulary) && lesson.vocabulary.length > 0 && (
                           <div className="flex flex-wrap gap-1.5 pt-1">
                             {lesson.vocabulary.map((word) => (

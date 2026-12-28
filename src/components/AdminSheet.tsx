@@ -2142,9 +2142,9 @@ export function AdminSheet({
                 <textarea
                   value={engSummary}
                   onChange={(e) => setEngSummary(e.target.value)}
-                  placeholder="Dars haqida qisqacha izoh..."
-                  rows={2}
-                  className="w-full rounded-xl border border-slate-200 dark:border-white/10 bg-white dark:bg-[#0B101B] px-3 py-2 text-xs text-slate-900 dark:text-white"
+                  placeholder="Dars haqida qo'llanma va matnlar..."
+                  rows={4}
+                  className="w-full min-h-[96px] resize-y rounded-xl border border-slate-200 dark:border-white/10 bg-white dark:bg-[#0B101B] px-3 py-2 text-xs leading-relaxed text-slate-900 dark:text-white"
                 />
                 <input
                   type="text"

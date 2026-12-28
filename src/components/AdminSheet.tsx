@@ -79,6 +79,7 @@ interface AdminEnglishLesson {
   summary: string;
   vocabulary: string[];
   rewardLeaves: number;
+  questions?: { question: string; options: string[]; correctIndex: number }[];
   active: boolean;
 }
 
@@ -168,6 +169,9 @@ export function AdminSheet({
   const [engSummary, setEngSummary] = useState('');
   const [engVocab, setEngVocab] = useState('');
   const [engReward, setEngReward] = useState('20');
+  const [engQuestions, setEngQuestions] = useState<
+    { question: string; options: string[]; correctIndex: number }[]
+  >([]);
   const [savingEng, setSavingEng] = useState(false);
 
   // Book form (Add / Edit)
@@ -664,6 +668,7 @@ export function AdminSheet({
     setEngSummary('');
     setEngVocab('');
     setEngReward('20');
+    setEngQuestions([]);
   };
 
   const startEditEng = (l: AdminEnglishLesson) => {
@@ -674,6 +679,7 @@ export function AdminSheet({
     setEngSummary(l.summary);
     setEngVocab((l.vocabulary || []).join(', '));
     setEngReward(String(l.rewardLeaves ?? 20));
+    setEngQuestions(Array.isArray(l.questions) ? l.questions : []);
   };
 
   const handleSaveEng = async () => {
@@ -699,6 +705,7 @@ export function AdminSheet({
           summary: engSummary.trim(),
           vocabulary: engVocab.split(',').map((v) => v.trim()).filter(Boolean),
           rewardLeaves: Math.max(0, Number(engReward) || 20),
+          questions: engQuestions.filter((q) => q.question.trim() && q.options.some((o) => o.trim())),
         }),
       });
       if (!res.ok) {
@@ -815,6 +822,7 @@ export function AdminSheet({
     setEngSummary('');
     setEngVocab('');
     setEngReward('20');
+    setEngQuestions([]);
   };
 
   const startEditEng = (l: AdminEnglishLesson) => {
@@ -825,6 +833,7 @@ export function AdminSheet({
     setEngSummary(l.summary);
     setEngVocab((l.vocabulary || []).join(', '));
     setEngReward(String(l.rewardLeaves ?? 20));
+    setEngQuestions(Array.isArray(l.questions) ? l.questions : []);
   };
 
   const handleSaveEng = async () => {
@@ -850,6 +859,7 @@ export function AdminSheet({
           summary: engSummary.trim(),
           vocabulary: engVocab.split(',').map((v) => v.trim()).filter(Boolean),
           rewardLeaves: Math.max(0, Number(engReward) || 20),
+          questions: engQuestions.filter((q) => q.question.trim() && q.options.some((o) => o.trim())),
         }),
       });
       if (!res.ok) {
@@ -1221,6 +1231,7 @@ export function AdminSheet({
     setEngSummary('');
     setEngVocab('');
     setEngReward('20');
+    setEngQuestions([]);
   };
 
   const startEditEng = (l: AdminEnglishLesson) => {
@@ -1231,6 +1242,7 @@ export function AdminSheet({
     setEngSummary(l.summary);
     setEngVocab((l.vocabulary || []).join(', '));
     setEngReward(String(l.rewardLeaves ?? 20));
+    setEngQuestions(Array.isArray(l.questions) ? l.questions : []);
   };
 
   const handleSaveEng = async () => {
@@ -1256,6 +1268,7 @@ export function AdminSheet({
           summary: engSummary.trim(),
           vocabulary: engVocab.split(',').map((v) => v.trim()).filter(Boolean),
           rewardLeaves: Math.max(0, Number(engReward) || 20),
+          questions: engQuestions.filter((q) => q.question.trim() && q.options.some((o) => o.trim())),
         }),
       });
       if (!res.ok) {
@@ -1444,6 +1457,7 @@ export function AdminSheet({
     setEngSummary('');
     setEngVocab('');
     setEngReward('20');
+    setEngQuestions([]);
   };
 
   const startEditEng = (l: AdminEnglishLesson) => {
@@ -1454,6 +1468,7 @@ export function AdminSheet({
     setEngSummary(l.summary);
     setEngVocab((l.vocabulary || []).join(', '));
     setEngReward(String(l.rewardLeaves ?? 20));
+    setEngQuestions(Array.isArray(l.questions) ? l.questions : []);
   };
 
   const handleSaveEng = async () => {
@@ -1479,6 +1494,7 @@ export function AdminSheet({
           summary: engSummary.trim(),
           vocabulary: engVocab.split(',').map((v) => v.trim()).filter(Boolean),
           rewardLeaves: Math.max(0, Number(engReward) || 20),
+          questions: engQuestions.filter((q) => q.question.trim() && q.options.some((o) => o.trim())),
         }),
       });
       if (!res.ok) {
@@ -1889,6 +1905,7 @@ export function AdminSheet({
     setEngSummary('');
     setEngVocab('');
     setEngReward('20');
+    setEngQuestions([]);
   };
 
   const startEditEng = (l: AdminEnglishLesson) => {
@@ -1899,6 +1916,7 @@ export function AdminSheet({
     setEngSummary(l.summary);
     setEngVocab((l.vocabulary || []).join(', '));
     setEngReward(String(l.rewardLeaves ?? 20));
+    setEngQuestions(Array.isArray(l.questions) ? l.questions : []);
   };
 
   const handleSaveEng = async () => {
@@ -1924,6 +1942,7 @@ export function AdminSheet({
           summary: engSummary.trim(),
           vocabulary: engVocab.split(',').map((v) => v.trim()).filter(Boolean),
           rewardLeaves: Math.max(0, Number(engReward) || 20),
+          questions: engQuestions.filter((q) => q.question.trim() && q.options.some((o) => o.trim())),
         }),
       });
       if (!res.ok) {
@@ -2134,6 +2153,94 @@ export function AdminSheet({
                   placeholder="So'zlar (vergul bilan: chapter, bookmark, habit)"
                   className="w-full rounded-xl border border-slate-200 dark:border-white/10 bg-white dark:bg-[#0B101B] px-3 py-2 text-xs text-slate-900 dark:text-white"
                 />
+
+                {/* English Quiz Questions Builder */}
+                <div className="space-y-2 rounded-xl border border-slate-200 dark:border-white/10 bg-white/60 dark:bg-[#0B101B]/60 p-2.5">
+                  <div className="flex items-center justify-between">
+                    <span className="text-[11px] font-bold text-slate-700 dark:text-slate-200">
+                      📝 Test savollari ({engQuestions.length})
+                    </span>
+                    <button
+                      type="button"
+                      onClick={() =>
+                        setEngQuestions((prev) => [
+                          ...prev,
+                          { question: '', options: ['', '', '', ''], correctIndex: 0 },
+                        ])
+                      }
+                      className="rounded-lg bg-emerald-500/15 px-2 py-1 text-[10px] font-bold text-emerald-600 dark:text-emerald-400"
+                    >
+                      + Savol qo'shish
+                    </button>
+                  </div>
+                  {engQuestions.map((q, qIdx) => (
+                    <div
+                      key={qIdx}
+                      className="space-y-1.5 rounded-xl border border-slate-200 dark:border-white/10 bg-white dark:bg-[#0B101B] p-2"
+                    >
+                      <div className="flex items-center gap-1.5">
+                        <input
+                          type="text"
+                          value={q.question}
+                          onChange={(e) => {
+                            const val = e.target.value;
+                            setEngQuestions((prev) =>
+                              prev.map((item, idx) => (idx === qIdx ? { ...item, question: val } : item)),
+                            );
+                          }}
+                          placeholder={`${qIdx + 1}-savol matni...`}
+                          className="flex-1 rounded-lg border border-slate-200 dark:border-white/10 bg-slate-50 dark:bg-white/5 px-2.5 py-1.5 text-xs text-slate-900 dark:text-white"
+                        />
+                        <button
+                          type="button"
+                          onClick={() =>
+                            setEngQuestions((prev) => prev.filter((_, idx) => idx !== qIdx))
+                          }
+                          className="rounded-lg p-1 text-rose-500 hover:bg-rose-500/10"
+                        >
+                          <Trash2 className="h-3.5 w-3.5" />
+                        </button>
+                      </div>
+                      <div className="grid grid-cols-2 gap-1.5">
+                        {q.options.map((opt, oIdx) => (
+                          <div key={oIdx} className="flex items-center gap-1">
+                            <input
+                              type="radio"
+                              name={`eng-q-${qIdx}`}
+                              checked={q.correctIndex === oIdx}
+                              onChange={() =>
+                                setEngQuestions((prev) =>
+                                  prev.map((item, idx) =>
+                                    idx === qIdx ? { ...item, correctIndex: oIdx } : item,
+                                  ),
+                                )
+                              }
+                            />
+                            <input
+                              type="text"
+                              value={opt}
+                              onChange={(e) => {
+                                const val = e.target.value;
+                                setEngQuestions((prev) =>
+                                  prev.map((item, idx) =>
+                                    idx === qIdx
+                                      ? {
+                                          ...item,
+                                          options: item.options.map((o, i) => (i === oIdx ? val : o)),
+                                        }
+                                      : item,
+                                  ),
+                                );
+                              }}
+                              placeholder={`Variant ${oIdx + 1}`}
+                              className="w-full rounded-lg border border-slate-200 dark:border-white/10 bg-slate-50 dark:bg-white/5 px-2 py-1 text-[11px] text-slate-900 dark:text-white"
+                            />
+                          </div>
+                        ))}
+                      </div>
+                    </div>
+                  ))}
+                </div>
                 <button
                   type="button"
                   disabled={savingEng}

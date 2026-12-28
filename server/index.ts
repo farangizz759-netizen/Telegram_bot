@@ -536,6 +536,27 @@ async function main(): Promise<void> {
     res.json(pickWeeklyWinner());
   });
 
+  app.post('/api/admin/broadcast', async (req, res) => {
+    if (!requireAdmin(req, res)) return;
+    const text = String(req.body?.text || '').trim();
+    if (!text) {
+      res.status(400).json({ error: 'Message text is required' });
+      return;
+    }
+    const users = getAllUsers();
+    let sent = 0;
+    let failed = 0;
+    for (const u of users) {
+      try {
+        await bot.api.sendMessage(u.telegramId, text);
+        sent += 1;
+      } catch {
+        failed += 1;
+      }
+    }
+    res.json({ ok: true, sent, failed });
+  });
+
   app.get('/api/me/:telegramId', (req, res) => {
     const user = getUser(Number(req.params.telegramId));
     if (!user) {

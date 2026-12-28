@@ -1,0 +1,485 @@
+{
+  "users": {
+    "1284216720": {
+      "telegramId": 1284216720,
+      "firstName": "Vahob",
+      "username": "Uztemirov_V",
+      "language": "uz",
+      "leaves": 50,
+      "referralsCount": 0,
+      "streakDays": 0,
+      "readingMinutesToday": 0,
+      "totalReadingMinutes": 0,
+      "onboardingDone": false,
+      "awaitingInput": null,
+      "createdAt": "2026-12-25T19:28:53.400Z",
+      "updatedAt": "2026-12-25T19:29:48.405Z"
+    },
+    "5907930683": {
+      "telegramId": 5907930683,
+      "firstName": "Ilyos",
+      "username": "Xusanov_0809",
+      "language": "uz",
+      "leaves": 30,
+      "referralsCount": 0,
+      "streakDays": 0,
+      "readingMinutesToday": 0,
+      "totalReadingMinutes": 0,
+      "onboardingDone": false,
+      "awaitingInput": null,
+      "createdAt": "2026-12-17T11:42:01.944Z",
+      "updatedAt": "2026-12-27T15:25:55.398Z"
+    },
+    "6285347786": {
+      "telegramId": 6285347786,
+      "firstName": "Ilyos",
+      "username": "Xusanov0809",
+      "language": "uz",
+      "leaves": 0,
+      "referralsCount": 0,
+      "streakDays": 0,
+      "readingMinutesToday": 0,
+      "totalReadingMinutes": 0,
+      "onboardingDone": false,
+      "awaitingInput": null,
+      "createdAt": "2026-12-17T12:25:31.232Z",
+      "updatedAt": "2026-12-25T13:09:23.225Z"
+    },
+    "6769374669": {
+      "telegramId": 6769374669,
+      "firstName": "Khojiyeva",
+      "username": "Khojiyeva1",
+      "language": "uz",
+      "leaves": 140,
+      "referralsCount": 0,
+      "streakDays": 0,
+      "readingMinutesToday": 0,
+      "totalReadingMinutes": 0,
+      "onboardingDone": false,
+      "awaitingInput": null,
+      "createdAt": "2026-12-17T14:25:28.255Z",
+      "updatedAt": "2026-12-26T18:27:08.001Z"
+    },
+    "7136302444": {
+      "telegramId": 7136302444,
+      "firstName": "XA$ANBOY",
+      "username": "Xasanboy_0004",
+      "language": "uz",
+      "leaves": 50,
+      "referralsCount": 0,
+      "streakDays": 0,
+      "readingMinutesToday": 0,
+      "totalReadingMinutes": 0,
+      "onboardingDone": false,
+      "awaitingInput": null,
+      "createdAt": "2026-12-18T17:44:18.304Z",
+      "updatedAt": "2026-12-18T17:44:18.304Z"
+    },
+    "8557999022": {
+      "telegramId": 8557999022,
+      "firstName": "✨",
+      "language": "uz",
+      "leaves": 50,
+      "referralsCount": 0,
+      "streakDays": 0,
+      "readingMinutesToday": 0,
+      "totalReadingMinutes": 0,
+      "onboardingDone": false,
+      "awaitingInput": null,
+      "createdAt": "2026-12-26T17:58:35.544Z",
+      "updatedAt": "2026-12-26T17:59:24.247Z"
+    },
+    "6041884818": {
+      "telegramId": 6041884818,
+      "firstName": "Baxtiyor",
+      "username": "Baxtiyor_6747",
+      "language": "uz",
+      "leaves": 50,
+      "referralsCount": 0,
+      "streakDays": 0,
+      "readingMinutesToday": 0,
+      "totalReadingMinutes": 0,
+      "onboardingDone": false,
+      "awaitingInput": null,
+      "createdAt": "2026-12-26T18:06:37.122Z",
+      "updatedAt": "2026-12-26T18:07:52.424Z"
+    },
+    "7757982224": {
+      "telegramId": 7757982224,
+      "firstName": "ZUBAYR",
+      "username": "Oddiyro77",
+      "language": "uz",
+      "leaves": 50,
+      "referralsCount": 0,
+      "streakDays": 0,
+      "readingMinutesToday": 0,
+      "totalReadingMinutes": 0,
+      "onboardingDone": false,
+      "awaitingInput": null,
+      "createdAt": "2026-12-26T18:10:34.256Z",
+      "updatedAt": "2026-12-26T18:37:43.634Z"
+    }
+  },
+  "feedbacks": [
+    {
+      "id": "1797611635349-387jsu",
+      "telegramId": 6285347786,
+      "type": "feedback",
+      "text": "Bot",
+      "createdAt": "2026-12-18T16:33:55.349Z"
+    }
+  ],
+  "books": [
+    {
+      "id": "custom-1798197543911",
+      "title": "Little Prince",
+      "author": "Antoine de Saint-Exupéry",
+      "category": "Classics",
+      "priceLeaves": 10000,
+      "discountPercent": 0,
+      "stock": 1,
+      "coverUrl": "/uploads/1798197540597-1000178193.jpg",
+      "soldOut": false,
+      "description": "Little Prince — Antoine de Saint-Exupéry",
+      "createdAt": "2026-12-25T11:19:03.911Z"
+    }
+  ],
+  "orders": [],
+  "sections": [
+    {
+      "id": "sec-med",
+      "name": "🩺 Tibbiyot",
+      "createdAt": "2026-12-01T00:00:00.000Z"
+    },
+    {
+      "id": "sec-lit",
+      "name": "📚 Mutolaa",
+      "createdAt": "2026-12-01T00:00:00.000Z"
+    }
+  ],
+  "battles": [
+    {
+      "id": "battle-1798198639286",
+      "title": "Asosiy tibbiy so‘zlar",
+      "sectionId": "sec-med",
+      "passPercent": 70,
+      "timeLimitMinutes": 15,
+      "shuffleQuestions": true,
+      "rewardLeaves": 15,
+      "active": true,
+      "stages": [
+        {
+          "id": "st-init-1",
+          "title": "1-bosqich",
+          "rewardLeaves": 15,
+          "questions": [
+            {
+              "question": "What does “Doctor” mean?",
+              "options": [
+                "Hamshira",
+                "Shifokor",
+                "Bemor",
+                "Dorixona"
+              ],
+              "correctIndex": 1
+            },
+            {
+              "question": "What does “Patient” mean?",
+              "options": [
+                "Bemor",
+                "Shifokor",
+                "O'qituvchi",
+                "Farmatsevt"
+              ],
+              "correctIndex": 0
+            },
+            {
+              "question": "What does “Hospital” mean?",
+              "options": [
+                "Shifoxona",
+                "Labarotoriya",
+                "Mehmonxona",
+                "Maktab"
+              ],
+              "correctIndex": 0
+            },
+            {
+              "question": "What does “Medicine” mean?",
+              "options": [
+                "Oĝriq",
+                "Tibbiy",
+                "Dori",
+                "Kasallik"
+              ],
+              "correctIndex": 2
+            },
+            {
+              "question": "What does “Pain” mean?",
+              "options": [
+                "Isitma",
+                "Oĝriq",
+                "Yótal",
+                "Shamollash"
+              ],
+              "correctIndex": 1
+            },
+            {
+              "question": "What does “Blood” mean?",
+              "options": [
+                "Qon bosimi",
+                "Teri",
+                "Suyak",
+                "Qon"
+              ],
+              "correctIndex": 3
+            },
+            {
+              "question": "What does “Fever” mean?",
+              "options": [
+                "Gripp",
+                "Kòngil aynishi",
+                "Isitma",
+                "Yòtal"
+              ],
+              "correctIndex": 2
+            },
+            {
+              "question": "What does “Cough” mean?",
+              "options": [
+                "Hosizlik",
+                "Aksirish",
+                "Oĝriq",
+                "Yòtal"
+              ],
+              "correctIndex": 3
+            },
+            {
+              "question": "What does “Healthy” mean?",
+              "options": [
+                "Soĝlom",
+                "Zaif",
+                "Kuchli",
+                "Kasal"
+              ],
+              "correctIndex": 0
+            },
+            {
+              "question": "What does “Disease” mean?",
+              "options": [
+                "Tekshiruv",
+                "Davolash",
+                "Tashxis",
+                "Kasallik"
+              ],
+              "correctIndex": 3
+            },
+            {
+              "question": "What does “Treatment” mean?",
+              "options": [
+                "Tekshiruv",
+                "Davolash",
+                "Jarohat",
+                "Tashxis"
+              ],
+              "correctIndex": 1
+            },
+            {
+              "question": "What does “Surgery” mean?",
+              "options": [
+                "Kasallik",
+                "Tahlil",
+                "Jarrohlik amaliyoti",
+                "Surunkali kasallik"
+              ],
+              "correctIndex": 0
+            },
+            {
+              "question": "What does “Prescription” mean?",
+              "options": [
+                "Retsept",
+                "Operatsiya",
+                "Tashxis",
+                "Tahlil"
+              ],
+              "correctIndex": 0
+            },
+            {
+              "question": "What does “Emergency” mean?",
+              "options": [
+                "Proflaktika",
+                "Dam olish",
+                "Shoshilinch holat",
+                "Rejali kòrik"
+              ],
+              "correctIndex": 2
+            },
+            {
+              "question": "What does “Nurse” mean?",
+              "options": [
+                "Jarroh",
+                "Hamshira",
+                "Shifokor",
+                "Bemor"
+              ],
+              "correctIndex": 1
+            }
+          ]
+        }
+      ],
+      "questions": [
+        {
+          "question": "What does “Doctor” mean?",
+          "options": [
+            "Hamshira",
+            "Shifokor",
+            "Bemor",
+            "Dorixona"
+          ],
+          "correctIndex": 1
+        },
+        {
+          "question": "What does “Patient” mean?",
+          "options": [
+            "Bemor",
+            "Shifokor",
+            "O'qituvchi",
+            "Farmatsevt"
+          ],
+          "correctIndex": 0
+        },
+        {
+          "question": "What does “Hospital” mean?",
+          "options": [
+            "Shifoxona",
+            "Labarotoriya",
+            "Mehmonxona",
+            "Maktab"
+          ],
+          "correctIndex": 0
+        },
+        {
+          "question": "What does “Medicine” mean?",
+          "options": [
+            "Oĝriq",
+            "Tibbiy",
+            "Dori",
+            "Kasallik"
+          ],
+          "correctIndex": 2
+        },
+        {
+          "question": "What does “Pain” mean?",
+          "options": [
+            "Isitma",
+            "Oĝriq",
+            "Yótal",
+            "Shamollash"
+          ],
+          "correctIndex": 1
+        },
+        {
+          "question": "What does “Blood” mean?",
+          "options": [
+            "Qon bosimi",
+            "Teri",
+            "Suyak",
+            "Qon"
+          ],
+          "correctIndex": 3
+        },
+        {
+          "question": "What does “Fever” mean?",
+          "options": [
+            "Gripp",
+            "Kòngil aynishi",
+            "Isitma",
+            "Yòtal"
+          ],
+          "correctIndex": 2
+        },
+        {
+          "question": "What does “Cough” mean?",
+          "options": [
+            "Hosizlik",
+            "Aksirish",
+            "Oĝriq",
+            "Yòtal"
+          ],
+          "correctIndex": 3
+        },
+        {
+          "question": "What does “Healthy” mean?",
+          "options": [
+            "Soĝlom",
+            "Zaif",
+            "Kuchli",
+            "Kasal"
+          ],
+          "correctIndex": 0
+        },
+        {
+          "question": "What does “Disease” mean?",
+          "options": [
+            "Tekshiruv",
+            "Davolash",
+            "Tashxis",
+            "Kasallik"
+          ],
+          "correctIndex": 3
+        },
+        {
+          "question": "What does “Treatment” mean?",
+          "options": [
+            "Tekshiruv",
+            "Davolash",
+            "Jarohat",
+            "Tashxis"
+          ],
+          "correctIndex": 1
+        },
+        {
+          "question": "What does “Surgery” mean?",
+          "options": [
+            "Kasallik",
+            "Tahlil",
+            "Jarrohlik amaliyoti",
+            "Surunkali kasallik"
+          ],
+          "correctIndex": 0
+        },
+        {
+          "question": "What does “Prescription” mean?",
+          "options": [
+            "Retsept",
+            "Operatsiya",
+            "Tashxis",
+            "Tahlil"
+          ],
+          "correctIndex": 0
+        },
+        {
+          "question": "What does “Emergency” mean?",
+          "options": [
+            "Proflaktika",
+            "Dam olish",
+            "Shoshilinch holat",
+            "Rejali kòrik"
+          ],
+          "correctIndex": 2
+        },
+        {
+          "question": "What does “Nurse” mean?",
+          "options": [
+            "Jarroh",
+            "Hamshira",
+            "Shifokor",
+            "Bemor"
+          ],
+          "correctIndex": 1
+        }
+      ],
+      "createdAt": "2026-12-25T11:37:19.286Z"
+    }
+  ],
+  "userBattleProgress": {}
+}

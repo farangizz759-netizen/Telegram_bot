@@ -765,11 +765,8 @@ export function InteractiveSheets({
                           setEngFinished(false);
                         }
                       }}
-                      className={hasQuiz ? 'cursor-pointer' : ''}
+                      className={`rounded-2xl border border-slate-200/80 dark:border-white/[0.08] bg-slate-50 dark:bg-[#0B101B]/60 p-4 ${hasQuiz ? 'cursor-pointer' : ''}`}
                     >
-                    key={lesson.id}
-                    className="rounded-2xl border border-slate-200/80 dark:border-white/[0.08] bg-slate-50 dark:bg-[#0B101B]/60 p-4"
-                  >
                     <div className="flex items-start justify-between gap-2">
                       <div>
                         <p className="font-display text-sm font-bold text-slate-900 dark:text-white">
@@ -815,7 +812,6 @@ export function InteractiveSheets({
                         ? `Testni boshlash (+${('rewardLeaves' in lesson && lesson.rewardLeaves) ? lesson.rewardLeaves : 20} 💊)`
                         : `Darsni yakunlash (+${('rewardLeaves' in lesson && lesson.rewardLeaves) ? lesson.rewardLeaves : lesson.reward} 💊)`}
                     </button>
-                    </div>
                   </div>
                 );
               })}

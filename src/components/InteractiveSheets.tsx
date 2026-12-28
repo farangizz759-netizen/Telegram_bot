@@ -158,6 +158,7 @@ export function InteractiveSheets({
   onMarkSpinUsed,
 }: InteractiveSheetsProps) {
   // English quiz state
+  const [expandedEngId, setExpandedEngId] = useState<string | null>(null);
   const [activeEngId, setActiveEngId] = useState<string | null>(null);
   const [engQIdx, setEngQIdx] = useState(0);
   const [engSelected, setEngSelected] = useState<number | null>(null);
@@ -756,16 +757,10 @@ export function InteractiveSheets({
                   return (
                     <div
                       key={lesson.id}
-                      onClick={() => {
-                        if (hasQuiz) {
-                          setActiveEngId(lesson.id);
-                          setEngQIdx(0);
-                          setEngSelected(null);
-                          setEngCorrect(0);
-                          setEngFinished(false);
-                        }
-                      }}
-                      className={`rounded-2xl border border-slate-200/80 dark:border-white/[0.08] bg-slate-50 dark:bg-[#0B101B]/60 p-4 ${hasQuiz ? 'cursor-pointer' : ''}`}
+                      onClick={() =>
+                        setExpandedEngId((prev) => (prev === lesson.id ? null : lesson.id))
+                      }
+                      className="cursor-pointer rounded-2xl border border-slate-200/80 dark:border-white/[0.08] bg-slate-50 dark:bg-[#0B101B]/60 p-4"
                     >
                     <div className="flex items-start justify-between gap-2">
                       <div>
@@ -808,20 +803,32 @@ export function InteractiveSheets({
                       )}
                       <button
                         type="button"
-                        disabled={done && !hasQuiz}
                         onClick={(e) => {
                           e.stopPropagation();
-                          if (!done) {
-                            setCompletedLessons((prev) => [...prev, lesson.id]);
-                            const r = 'rewardLeaves' in lesson && lesson.rewardLeaves ? lesson.rewardLeaves : lesson.reward;
-                            onAddLeaves(r, `Completed "${lesson.title}"`);
-                          }
+                          setExpandedEngId((prev) => (prev === lesson.id ? null : lesson.id));
                         }}
-                        className={`${hasQuiz ? 'px-3' : 'w-full'} min-h-[42px] rounded-xl border border-emerald-500/40 bg-emerald-500/10 px-3 py-2 text-xs font-bold text-emerald-600 dark:text-emerald-400 disabled:opacity-60`}
+                        className="px-3 min-h-[42px] rounded-xl border border-emerald-500/40 bg-emerald-500/10 text-xs font-bold text-emerald-600 dark:text-emerald-400"
                       >
-                        {done ? 'Bajarildi ✅' : 'Darsni yakunlash'}
+                        {expandedEngId === lesson.id ? 'Yopish' : 'Qo‘llanma'}
                       </button>
                     </div>
+                    {expandedEngId === lesson.id && (
+                      <div className="mt-3 rounded-xl border border-slate-200 dark:border-white/10 bg-white dark:bg-[#0B101B] p-3 text-xs text-slate-700 dark:text-slate-300 space-y-2">
+                        <p>{lesson.summary}</p>
+                        {Array.isArray(lesson.vocabulary) && lesson.vocabulary.length > 0 && (
+                          <div className="flex flex-wrap gap-1.5 pt-1">
+                            {lesson.vocabulary.map((word) => (
+                              <span
+                                key={word}
+                                className="rounded-md bg-emerald-500/15 px-2 py-0.5 text-[11px] font-semibold text-emerald-700 dark:text-emerald-300"
+                              >
+                                {word}
+                              </span>
+                            ))}
+                          </div>
+                        )}
+                      </div>
+                    )}
                   </div>
                 );
               })}

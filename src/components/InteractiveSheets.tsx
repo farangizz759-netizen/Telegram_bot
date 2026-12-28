@@ -787,31 +787,41 @@ export function InteractiveSheets({
                     <p className="mt-1 text-[11px] italic text-slate-500 dark:text-slate-400">
                       “{lesson.example}”
                     </p>
-                    <button
-                      type="button"
-                      disabled={done}
-                      onClick={(e) => {
-                        e.stopPropagation();
-                        if (hasQuiz) {
-                          setActiveEngId(lesson.id);
-                          setEngQIdx(0);
-                          setEngSelected(null);
-                          setEngCorrect(0);
-                          setEngFinished(false);
-                        } else {
-                          setCompletedLessons((prev) => [...prev, lesson.id]);
-                          const r = 'rewardLeaves' in lesson && lesson.rewardLeaves ? lesson.rewardLeaves : lesson.reward;
-                          onAddLeaves(r, `Completed "${lesson.title}"`);
-                        }
-                      }}
-                      className="mt-3 w-full min-h-[42px] rounded-xl bg-emerald-500 px-3 py-2 text-xs font-bold text-slate-950 disabled:bg-emerald-500/20 disabled:text-emerald-500"
-                    >
-                      {done
-                        ? 'Bajarildi ✅'
-                        : hasQuiz
-                        ? `Testni boshlash (+${('rewardLeaves' in lesson && lesson.rewardLeaves) ? lesson.rewardLeaves : 20} 💊)`
-                        : `Darsni yakunlash (+${('rewardLeaves' in lesson && lesson.rewardLeaves) ? lesson.rewardLeaves : lesson.reward} 💊)`}
-                    </button>
+                    <div className="mt-3 flex gap-2">
+                      {hasQuiz && (
+                        <button
+                          type="button"
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            setActiveEngId(lesson.id);
+                            setEngQIdx(0);
+                            setEngSelected(null);
+                            setEngCorrect(0);
+                            setEngFinished(false);
+                          }}
+                          className="flex-1 min-h-[42px] rounded-xl bg-emerald-500 px-3 py-2 text-xs font-bold text-slate-950 hover:bg-emerald-400"
+                        >
+                          {done
+                            ? 'Testni qayta ishlash'
+                            : `Testni boshlash (+${('rewardLeaves' in lesson && lesson.rewardLeaves) ? lesson.rewardLeaves : 20} 💊)`}
+                        </button>
+                      )}
+                      <button
+                        type="button"
+                        disabled={done && !hasQuiz}
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          if (!done) {
+                            setCompletedLessons((prev) => [...prev, lesson.id]);
+                            const r = 'rewardLeaves' in lesson && lesson.rewardLeaves ? lesson.rewardLeaves : lesson.reward;
+                            onAddLeaves(r, `Completed "${lesson.title}"`);
+                          }
+                        }}
+                        className={`${hasQuiz ? 'px-3' : 'w-full'} min-h-[42px] rounded-xl border border-emerald-500/40 bg-emerald-500/10 px-3 py-2 text-xs font-bold text-emerald-600 dark:text-emerald-400 disabled:opacity-60`}
+                      >
+                        {done ? 'Bajarildi ✅' : 'Darsni yakunlash'}
+                      </button>
+                    </div>
                   </div>
                 );
               })}

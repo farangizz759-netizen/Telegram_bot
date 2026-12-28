@@ -1,4 +1,31 @@
-import { Suspense, lazy, useEffect, useState } from 'react';
+import { Component, type ErrorInfo, type ReactNode, Suspense, lazy, useEffect, useState } from 'react';
+
+class AdminErrorBoundary extends Component<
+  { children: ReactNode },
+  { hasError: boolean; errorMsg: string }
+> {
+  constructor(props: { children: ReactNode }) {
+    super(props);
+    this.state = { hasError: false, errorMsg: '' };
+  }
+  static getDerivedStateFromError(error: Error) {
+    return { hasError: true, errorMsg: error?.message || 'Admin panel error' };
+  }
+  componentDidCatch(error: Error, info: ErrorInfo) {
+    console.error('AdminSheet crash:', error, info);
+  }
+  render() {
+    if (this.state.hasError) {
+      return (
+        <div className="fixed inset-x-0 bottom-0 z-50 rounded-t-3xl bg-slate-900 p-6 text-white shadow-2xl">
+          <p className="text-sm font-bold text-rose-400">Admin panel xatoligi:</p>
+          <p className="mt-1 text-xs text-slate-300">{this.state.errorMsg}</p>
+        </div>
+      );
+    }
+    return this.props.children;
+  }
+}
 import { BottomNav } from './components/BottomNav';
 import { HomeScreen } from './components/HomeScreen';
 import type {
@@ -797,7 +824,8 @@ export default function App() {
         onMarkSpinUsed={() => setState((prev) => ({ ...prev, spinUsed: true }))}
       />
 
-      <AdminSheet
+      <AdminErrorBoundary>
+        <AdminSheet
         open={activeSheet === 'admin'}
         onClose={() => setActiveSheet(null)}
         initData={tgInitData}
@@ -811,6 +839,7 @@ export default function App() {
         onGamesChanged={loadCatalog}
         onToast={showToast}
       />
+      </AdminErrorBoundary>
       </Suspense>
 
       {!bootDone && (

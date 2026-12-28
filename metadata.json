@@ -1,0 +1,6 @@
+{
+  "name": "Varaq — Moonlight Library",
+  "description": "A gamified book-reading and rewards Telegram Mini App where readers earn Leaves, build daily streaks, compete in literary quiz battles, and unlock books.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

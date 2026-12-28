@@ -309,7 +309,8 @@ async function main(): Promise<void> {
           .map((v) => v.trim())
           .filter(Boolean);
     const rewardLeaves = Math.max(0, Number(req.body?.rewardLeaves ?? 20));
-    const lesson = createEnglishLesson({ title, level, duration, summary, vocabulary, rewardLeaves });
+    const questions = Array.isArray(req.body?.questions) ? req.body.questions : [];
+    const lesson = createEnglishLesson({ title, level, duration, summary, vocabulary, rewardLeaves, questions });
     res.json({ lesson });
   });
 
@@ -322,6 +323,9 @@ async function main(): Promise<void> {
     if (req.body?.summary !== undefined) patch.summary = String(req.body.summary).trim();
     if (req.body?.rewardLeaves !== undefined) {
       patch.rewardLeaves = Math.max(0, Number(req.body.rewardLeaves));
+    }
+    if (Array.isArray(req.body?.questions)) {
+      patch.questions = req.body.questions;
     }
     if (req.body?.vocabulary !== undefined) {
       patch.vocabulary = Array.isArray(req.body.vocabulary)

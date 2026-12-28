@@ -103,6 +103,7 @@ export interface EnglishLessonRecord {
   summary: string;
   vocabulary: string[];
   rewardLeaves: number;
+  questions?: BattleQuestion[];
   active: boolean;
   createdAt: string;
 }
@@ -294,6 +295,18 @@ const SEED_ENGLISH_LESSONS: EnglishLessonRecord[] = [
     summary: 'Learn key phrases for describing your daily reading routine and favorite genres.',
     vocabulary: ['chapter', 'bookmark', 'habit', 'inspiration', 'review'],
     rewardLeaves: 20,
+    questions: [
+      {
+        question: 'Which word means a small card used to mark your place in a book?',
+        options: ['Chapter', 'Bookmark', 'Review', 'Habit'],
+        correctIndex: 1,
+      },
+      {
+        question: 'What do you call a main division of a book?',
+        options: ['Chapter', 'Inspiration', 'Author', 'Cover'],
+        correctIndex: 0,
+      },
+    ],
     active: true,
     createdAt: '2026-12-01T00:00:00.000Z',
   },
@@ -305,6 +318,18 @@ const SEED_ENGLISH_LESSONS: EnglishLessonRecord[] = [
     summary: 'Useful expressions to share opinions about characters, twists, and endings.',
     vocabulary: ['protagonist', 'plot twist', 'moral', 'narrative', 'perspective'],
     rewardLeaves: 25,
+    questions: [
+      {
+        question: 'Who is the main character in a story?',
+        options: ['Narrator', 'Protagonist', 'Reviewer', 'Publisher'],
+        correctIndex: 1,
+      },
+      {
+        question: 'What is an unexpected change in the direction of a story?',
+        options: ['Moral', 'Perspective', 'Plot twist', 'Chapter'],
+        correctIndex: 2,
+      },
+    ],
     active: true,
     createdAt: '2026-12-01T00:00:00.000Z',
   },
@@ -316,6 +341,13 @@ const SEED_ENGLISH_LESSONS: EnglishLessonRecord[] = [
     summary: 'Explore classic reflections and build vocabulary for deeper discussions.',
     vocabulary: ['resilience', 'clarity', 'virtue', 'discipline', 'contemplate'],
     rewardLeaves: 30,
+    questions: [
+      {
+        question: 'Which word means the ability to recover quickly from difficulties?',
+        options: ['Resilience', 'Clarity', 'Habit', 'Summary'],
+        correctIndex: 0,
+      },
+    ],
     active: true,
     createdAt: '2026-12-01T00:00:00.000Z',
   },
@@ -969,6 +1001,7 @@ export function createEnglishLesson(input: {
   summary: string;
   vocabulary: string[];
   rewardLeaves: number;
+  questions?: BattleQuestion[];
 }): EnglishLessonRecord {
   const db = ensureDb();
   const lesson: EnglishLessonRecord = {
@@ -979,6 +1012,7 @@ export function createEnglishLesson(input: {
     summary: input.summary || '',
     vocabulary: Array.isArray(input.vocabulary) ? input.vocabulary : [],
     rewardLeaves: Number.isFinite(input.rewardLeaves) ? input.rewardLeaves : 20,
+    questions: Array.isArray(input.questions) ? input.questions : [],
     active: true,
     createdAt: new Date().toISOString(),
   };
@@ -996,6 +1030,7 @@ export function updateEnglishLesson(
     summary: string;
     vocabulary: string[];
     rewardLeaves: number;
+    questions: BattleQuestion[];
     active: boolean;
   }>,
 ): EnglishLessonRecord | null {

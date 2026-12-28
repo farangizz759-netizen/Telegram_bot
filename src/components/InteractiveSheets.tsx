@@ -73,6 +73,7 @@ interface InteractiveSheetsProps {
     summary: string;
     vocabulary: string[];
     rewardLeaves?: number;
+    questions?: { question: string; options: string[]; correctIndex: number }[];
   }[];
   wordPuzzles?: {
     id?: string;
@@ -156,6 +157,13 @@ export function InteractiveSheets({
   spinUsed,
   onMarkSpinUsed,
 }: InteractiveSheetsProps) {
+  // English quiz state
+  const [activeEngId, setActiveEngId] = useState<string | null>(null);
+  const [engQIdx, setEngQIdx] = useState(0);
+  const [engSelected, setEngSelected] = useState<number | null>(null);
+  const [engCorrect, setEngCorrect] = useState(0);
+  const [engFinished, setEngFinished] = useState(false);
+
   // Battle state
   const [selectedSectionId, setSelectedSectionId] = useState<string>('all');
   const [selectedBattleId, setSelectedBattleId] = useState<string | null>(null);
@@ -615,16 +623,150 @@ export function InteractiveSheets({
             </div>
           )}
 
-          {/* 3. ENGLISH MINI-LESSONS */}
-          {activeSheet === 'english' && (
-            <div className="space-y-3">
-              <p className="text-xs text-slate-500 dark:text-slate-400">
-                Short literary vocabulary lessons designed for book club discussions.
-              </p>
-              {(englishLessons.length > 0 ? englishLessons : ENGLISH_LESSONS).map((lesson) => {
-                const done = completedLessons.includes(lesson.id);
+          {/* 3. ENGLISH MINI-LESSONS & QUIZ */}
+          {activeSheet === 'english' && (() => {
+            const list = englishLessons.length > 0 ? englishLessons : ENGLISH_LESSONS;
+            const activeLesson = activeEngId ? list.find((l) => l.id === activeEngId) : null;
+            const questions = activeLesson && 'questions' in activeLesson && Array.isArray(activeLesson.questions)
+              ? activeLesson.questions
+              : [];
+
+            if (activeLesson && questions.length > 0) {
+              const q = questions[Math.min(engQIdx, questions.length - 1)];
+              const reward = ('rewardLeaves' in activeLesson && activeLesson.rewardLeaves) ? activeLesson.rewardLeaves : 20;
+
+              if (engFinished) {
+                const passed = engCorrect >= Math.ceil(questions.length * 0.6);
                 return (
-                  <div
+                  <div className="space-y-4 text-center py-4">
+                    <p className="text-3xl">{passed ? '🎉' : '📚'}</p>
+                    <h3 className="font-display text-lg font-bold text-slate-900 dark:text-white">
+                      {passed ? 'Tabriklaymiz! Testdan o‘tdingiz!' : 'Yana bir bor urinib ko‘ring'}
+                    </h3>
+                    <p className="text-xs text-slate-500 dark:text-slate-400">
+                      Natija: {engCorrect} / {questions.length} to‘g‘ri javob
+                    </p>
+                    <div className="flex gap-2">
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setActiveEngId(null);
+                          setEngFinished(false);
+                        }}
+                        className="flex-1 rounded-xl border border-slate-200 dark:border-white/10 py-2.5 text-xs font-bold text-slate-700 dark:text-slate-200"
+                      >
+                        Darslarga qaytish
+                      </button>
+                      {!passed && (
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setEngQIdx(0);
+                            setEngSelected(null);
+                            setEngCorrect(0);
+                            setEngFinished(false);
+                          }}
+                          className="flex-1 rounded-xl bg-emerald-500 py-2.5 text-xs font-bold text-slate-950"
+                        >
+                          Qayta urinish
+                        </button>
+                      )}
+                    </div>
+                  </div>
+                );
+              }
+
+              return (
+                <div className="space-y-3">
+                  <div className="flex items-center justify-between text-xs text-slate-500 dark:text-slate-400">
+                    <button
+                      type="button"
+                      onClick={() => setActiveEngId(null)}
+                      className="font-semibold text-emerald-500 hover:underline"
+                    >
+                      ← Orqaga
+                    </button>
+                    <span>
+                      Savol {engQIdx + 1} / {questions.length}
+                    </span>
+                  </div>
+                  <div className="rounded-2xl border border-slate-200 dark:border-white/10 bg-slate-50 dark:bg-white/[0.03] p-4">
+                    <p className="text-sm font-bold text-slate-900 dark:text-white">{q.question}</p>
+                  </div>
+                  <div className="space-y-2">
+                    {q.options.map((opt, idx) => {
+                      const isPicked = engSelected === idx;
+                      const isRight = idx === q.correctIndex;
+                      let cls =
+                        'border-slate-200 dark:border-white/10 bg-white dark:bg-[#0B101B] text-slate-800 dark:text-slate-200';
+                      if (engSelected !== null) {
+                        if (isRight) cls = 'border-emerald-500 bg-emerald-500/15 text-emerald-700 dark:text-emerald-300';
+                        else if (isPicked) cls = 'border-rose-500 bg-rose-500/15 text-rose-700 dark:text-rose-300';
+                      }
+                      return (
+                        <button
+                          key={idx}
+                          type="button"
+                          disabled={engSelected !== null}
+                          onClick={() => {
+                            setEngSelected(idx);
+                            if (idx === q.correctIndex) setEngCorrect((c) => c + 1);
+                          }}
+                          className={`w-full rounded-xl border px-3.5 py-2.5 text-left text-xs font-semibold transition-colors ${cls}`}
+                        >
+                          {opt}
+                        </button>
+                      );
+                    })}
+                  </div>
+                  {engSelected !== null && (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        if (engQIdx < questions.length - 1) {
+                          setEngQIdx((i) => i + 1);
+                          setEngSelected(null);
+                        } else {
+                          const finalCorrect = engCorrect;
+                          const passed = finalCorrect >= Math.ceil(questions.length * 0.6);
+                          if (passed && !completedLessons.includes(activeLesson.id)) {
+                            setCompletedLessons((prev) => [...prev, activeLesson.id]);
+                            onAddLeaves(reward, `English: ${activeLesson.title}`);
+                          }
+                          setEngFinished(true);
+                        }
+                      }}
+                      className="w-full min-h-[46px] rounded-xl bg-emerald-500 px-4 py-2.5 text-xs font-bold text-slate-950 hover:bg-emerald-400"
+                    >
+                      {engQIdx < questions.length - 1 ? 'Keyingi savol' : 'Yakunlash'}
+                    </button>
+                  )}
+                </div>
+              );
+            }
+
+            return (
+              <div className="space-y-3">
+                <p className="text-xs text-slate-500 dark:text-slate-400">
+                  Ingliz tili darslari va testlar — testdan o‘tib +{20} 💊 oling.
+                </p>
+                {list.map((lesson) => {
+                  const done = completedLessons.includes(lesson.id);
+                  const hasQuiz = 'questions' in lesson && Array.isArray(lesson.questions) && lesson.questions.length > 0;
+                  return (
+                    <div
+                      key={lesson.id}
+                      onClick={() => {
+                        if (hasQuiz) {
+                          setActiveEngId(lesson.id);
+                          setEngQIdx(0);
+                          setEngSelected(null);
+                          setEngCorrect(0);
+                          setEngFinished(false);
+                        }
+                      }}
+                      className={hasQuiz ? 'cursor-pointer' : ''}
+                    >
                     key={lesson.id}
                     className="rounded-2xl border border-slate-200/80 dark:border-white/[0.08] bg-slate-50 dark:bg-[#0B101B]/60 p-4"
                   >
@@ -651,19 +793,35 @@ export function InteractiveSheets({
                     <button
                       type="button"
                       disabled={done}
-                      onClick={() => {
-                        setCompletedLessons((prev) => [...prev, lesson.id]);
-                        onAddLeaves(lesson.reward, `Completed "${lesson.title}"`);
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        if (hasQuiz) {
+                          setActiveEngId(lesson.id);
+                          setEngQIdx(0);
+                          setEngSelected(null);
+                          setEngCorrect(0);
+                          setEngFinished(false);
+                        } else {
+                          setCompletedLessons((prev) => [...prev, lesson.id]);
+                          const r = 'rewardLeaves' in lesson && lesson.rewardLeaves ? lesson.rewardLeaves : lesson.reward;
+                          onAddLeaves(r, `Completed "${lesson.title}"`);
+                        }
                       }}
                       className="mt-3 w-full min-h-[42px] rounded-xl bg-emerald-500 px-3 py-2 text-xs font-bold text-slate-950 disabled:bg-emerald-500/20 disabled:text-emerald-500"
                     >
-                      {done ? 'Completed (+15 💊)' : `Complete Lesson (+${lesson.reward} 💊)`}
+                      {done
+                        ? 'Bajarildi ✅'
+                        : hasQuiz
+                        ? `Testni boshlash (+${('rewardLeaves' in lesson && lesson.rewardLeaves) ? lesson.rewardLeaves : 20} 💊)`
+                        : `Darsni yakunlash (+${('rewardLeaves' in lesson && lesson.rewardLeaves) ? lesson.rewardLeaves : lesson.reward} 💊)`}
                     </button>
+                    </div>
                   </div>
                 );
               })}
             </div>
-          )}
+          );
+          })()}
 
           {/* 4. WORD SCRAMBLE GAME */}
           {activeSheet === 'game' && (

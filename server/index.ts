@@ -11,10 +11,14 @@ import {
   addBattleSection,
   completeBattleStage,
   createEnglishLesson,
+  createSpinSegment,
+  createWordPuzzle,
   deleteAdminBook,
   deleteBattle,
   deleteBattleSection,
   deleteEnglishLesson,
+  deleteSpinSegment,
+  deleteWordPuzzle,
   getAdminBooks,
   getAdminStats,
   getAllUsers,
@@ -23,10 +27,12 @@ import {
   getEnglishLessons,
   getFeedbacks,
   getOrCreateUser,
+  getSpinSegments,
   getTopUsers,
   getUser,
   getUserBattleProgress,
   getUserOrders,
+  getWordPuzzles,
   isAdminUser,
   pickWeeklyWinner,
   redeemBookOrder,
@@ -147,6 +153,13 @@ async function main(): Promise<void> {
     });
   });
 
+  app.get('/api/games', (_req, res) => {
+    res.json({
+      wordPuzzles: getWordPuzzles(false),
+      spinSegments: getSpinSegments(),
+    });
+  });
+
   app.post('/api/shop/redeem', async (req, res) => {
     const initData = String(req.headers['x-telegram-init-data'] || req.body?.initData || '');
     const verified = verifyTelegramInitData(initData, botToken!);
@@ -233,7 +246,50 @@ async function main(): Promise<void> {
       sections: getBattleSections(),
       battles: getBattles(false),
       englishLessons: getEnglishLessons(true),
+      wordPuzzles: getWordPuzzles(true),
+      spinSegments: getSpinSegments(),
     });
+  });
+
+  app.post('/api/admin/games/puzzles', (req, res) => {
+    if (!requireAdmin(req, res)) return;
+    const word = String(req.body?.word || '').trim();
+    if (!word) {
+      res.status(400).json({ error: 'Word is required' });
+      return;
+    }
+    const hint = String(req.body?.hint || '').trim();
+    const rewardLeaves = Math.max(0, Number(req.body?.rewardLeaves ?? 20));
+    const puzzle = createWordPuzzle({ word, hint, rewardLeaves });
+    res.json({ puzzle });
+  });
+
+  app.delete('/api/admin/games/puzzles/:id', (req, res) => {
+    if (!requireAdmin(req, res)) return;
+    const ok = deleteWordPuzzle(req.params.id);
+    if (!ok) {
+      res.status(404).json({ error: 'Puzzle not found' });
+      return;
+    }
+    res.json({ ok: true });
+  });
+
+  app.post('/api/admin/games/spin', (req, res) => {
+    if (!requireAdmin(req, res)) return;
+    const leaves = Math.max(1, Number(req.body?.leaves ?? 10));
+    const color = String(req.body?.color || '#10B981').trim();
+    const segment = createSpinSegment({ leaves, color });
+    res.json({ segment });
+  });
+
+  app.delete('/api/admin/games/spin/:id', (req, res) => {
+    if (!requireAdmin(req, res)) return;
+    const ok = deleteSpinSegment(req.params.id);
+    if (!ok) {
+      res.status(404).json({ error: 'Segment not found' });
+      return;
+    }
+    res.json({ ok: true });
   });
 
   app.post('/api/admin/english', (req, res) => {

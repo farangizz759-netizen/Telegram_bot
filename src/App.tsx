@@ -119,6 +119,8 @@ export default function App() {
   const [battleSections, setBattleSections] = useState<BattleSectionItem[]>([]);
   const [serverBattles, setServerBattles] = useState<ServerBattle[]>([]);
   const [serverEnglishLessons, setServerEnglishLessons] = useState<any[]>([]);
+  const [serverWordPuzzles, setServerWordPuzzles] = useState<any[]>([]);
+  const [serverSpinSegments, setServerSpinSegments] = useState<any[]>([]);
   const [battleProgress, setBattleProgress] = useState<Record<string, string[]>>({});
   const [realLeaderboard, setRealLeaderboard] = useState<LeaderboardEntry[]>([]);
   const [activeTab, setActiveTab] = useState<TabId>(getInitialTab);
@@ -195,6 +197,18 @@ export default function App() {
       .then((data) => {
         if (Array.isArray(data?.lessons)) {
           setServerEnglishLessons(data.lessons);
+        }
+      })
+      .catch(() => undefined);
+
+    fetch('/api/games')
+      .then((res) => (res.ok ? res.json() : null))
+      .then((data) => {
+        if (Array.isArray(data?.wordPuzzles)) {
+          setServerWordPuzzles(data.wordPuzzles);
+        }
+        if (Array.isArray(data?.spinSegments)) {
+          setServerSpinSegments(data.spinSegments);
         }
       })
       .catch(() => undefined);
@@ -646,6 +660,8 @@ export default function App() {
       <InteractiveSheets
         activeSheet={activeSheet}
         englishLessons={serverEnglishLessons}
+        wordPuzzles={serverWordPuzzles}
+        spinSegments={serverSpinSegments}
         onClose={() => setActiveSheet(null)}
         displayName={state.displayName}
         username={username}
@@ -753,6 +769,7 @@ export default function App() {
         onBooksChanged={loadCatalog}
         onBattlesChanged={loadCatalog}
         onEnglishChanged={loadCatalog}
+        onGamesChanged={loadCatalog}
         onToast={showToast}
       />
     </div>

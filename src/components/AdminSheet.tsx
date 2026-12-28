@@ -82,6 +82,22 @@ interface AdminEnglishLesson {
   active: boolean;
 }
 
+interface AdminWordPuzzle {
+  id: string;
+  word: string;
+  scrambled: string;
+  hint: string;
+  rewardLeaves: number;
+  active: boolean;
+}
+
+interface AdminSpinSegment {
+  id: string;
+  label: string;
+  leaves: number;
+  color: string;
+}
+
 interface AdminStats {
   totalUsers: number;
   totalLeaves: number;
@@ -98,10 +114,11 @@ interface AdminSheetProps {
   onBooksChanged: () => void;
   onBattlesChanged: () => void;
   onEnglishChanged?: () => void;
+  onGamesChanged?: () => void;
   onToast: (msg: string) => void;
 }
 
-type AdminTab = 'books' | 'battles' | 'english' | 'users' | 'broadcast';
+type AdminTab = 'books' | 'battles' | 'english' | 'games' | 'users' | 'broadcast';
 
 function readFileAsBase64(file: File): Promise<string> {
   return new Promise((resolve, reject) => {
@@ -121,6 +138,7 @@ export function AdminSheet({
   onBooksChanged,
   onBattlesChanged,
   onEnglishChanged,
+  onGamesChanged,
   onToast,
 }: AdminSheetProps) {
   const [tab, setTab] = useState<AdminTab>('books');
@@ -132,6 +150,15 @@ export function AdminSheet({
   const [sections, setSections] = useState<AdminSection[]>([]);
   const [battles, setBattles] = useState<AdminBattle[]>([]);
   const [englishLessons, setEnglishLessons] = useState<AdminEnglishLesson[]>([]);
+  const [wordPuzzles, setWordPuzzles] = useState<AdminWordPuzzle[]>([]);
+  const [spinSegments, setSpinSegments] = useState<AdminSpinSegment[]>([]);
+
+  // Games form
+  const [puzzleWord, setPuzzleWord] = useState('');
+  const [puzzleHint, setPuzzleHint] = useState('');
+  const [puzzleReward, setPuzzleReward] = useState('20');
+  const [spinLeaves, setSpinLeaves] = useState('50');
+  const [spinColor, setSpinColor] = useState('#10B981');
 
   // English lesson form
   const [editingEngId, setEditingEngId] = useState<string | null>(null);
@@ -229,6 +256,8 @@ export function AdminSheet({
       setSections(data.sections || []);
       setBattles(data.battles || []);
       setEnglishLessons(data.englishLessons || []);
+      setWordPuzzles(data.wordPuzzles || []);
+      setSpinSegments(data.spinSegments || []);
     } catch {
       onToast("Ma'lumotlarni yuklab bo'lmadi");
     } finally {
@@ -708,6 +737,69 @@ export function AdminSheet({
     }
   };
 
+  const handleAddPuzzle = async () => {
+    const word = puzzleWord.trim();
+    if (!word) {
+      onToast("So'zni kiriting");
+      return;
+    }
+    const res = await fetch('/api/admin/games/puzzles', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'x-telegram-init-data': initData },
+      body: JSON.stringify({
+        word,
+        hint: puzzleHint.trim(),
+        rewardLeaves: Math.max(0, Number(puzzleReward) || 20),
+      }),
+    });
+    if (res.ok) {
+      setPuzzleWord('');
+      setPuzzleHint('');
+      setPuzzleReward('20');
+      await loadOverview();
+      onGamesChanged?.();
+      onToast("✅ Yangi so'z o'yini qo'shildi!");
+    }
+  };
+
+  const handleDeletePuzzle = async (id: string) => {
+    const res = await fetch(`/api/admin/games/puzzles/${id}`, {
+      method: 'DELETE',
+      headers: { 'x-telegram-init-data': initData },
+    });
+    if (res.ok) {
+      await loadOverview();
+      onGamesChanged?.();
+      onToast("O'chirildi");
+    }
+  };
+
+  const handleAddSpinSegment = async () => {
+    const leaves = Math.max(1, Number(spinLeaves) || 10);
+    const res = await fetch('/api/admin/games/spin', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'x-telegram-init-data': initData },
+      body: JSON.stringify({ leaves, color: spinColor }),
+    });
+    if (res.ok) {
+      await loadOverview();
+      onGamesChanged?.();
+      onToast('✅ Baraban sektori qo‘shildi!');
+    }
+  };
+
+  const handleDeleteSpinSegment = async (id: string) => {
+    const res = await fetch(`/api/admin/games/spin/${id}`, {
+      method: 'DELETE',
+      headers: { 'x-telegram-init-data': initData },
+    });
+    if (res.ok) {
+      await loadOverview();
+      onGamesChanged?.();
+      onToast("Sektor o'chirildi");
+    }
+  };
+
   return (
       u.firstName.toLowerCase().includes(q) ||
       (u.username && u.username.toLowerCase().includes(q)) ||
@@ -796,6 +888,69 @@ export function AdminSheet({
     }
   };
 
+  const handleAddPuzzle = async () => {
+    const word = puzzleWord.trim();
+    if (!word) {
+      onToast("So'zni kiriting");
+      return;
+    }
+    const res = await fetch('/api/admin/games/puzzles', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'x-telegram-init-data': initData },
+      body: JSON.stringify({
+        word,
+        hint: puzzleHint.trim(),
+        rewardLeaves: Math.max(0, Number(puzzleReward) || 20),
+      }),
+    });
+    if (res.ok) {
+      setPuzzleWord('');
+      setPuzzleHint('');
+      setPuzzleReward('20');
+      await loadOverview();
+      onGamesChanged?.();
+      onToast("✅ Yangi so'z o'yini qo'shildi!");
+    }
+  };
+
+  const handleDeletePuzzle = async (id: string) => {
+    const res = await fetch(`/api/admin/games/puzzles/${id}`, {
+      method: 'DELETE',
+      headers: { 'x-telegram-init-data': initData },
+    });
+    if (res.ok) {
+      await loadOverview();
+      onGamesChanged?.();
+      onToast("O'chirildi");
+    }
+  };
+
+  const handleAddSpinSegment = async () => {
+    const leaves = Math.max(1, Number(spinLeaves) || 10);
+    const res = await fetch('/api/admin/games/spin', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'x-telegram-init-data': initData },
+      body: JSON.stringify({ leaves, color: spinColor }),
+    });
+    if (res.ok) {
+      await loadOverview();
+      onGamesChanged?.();
+      onToast('✅ Baraban sektori qo‘shildi!');
+    }
+  };
+
+  const handleDeleteSpinSegment = async (id: string) => {
+    const res = await fetch(`/api/admin/games/spin/${id}`, {
+      method: 'DELETE',
+      headers: { 'x-telegram-init-data': initData },
+    });
+    if (res.ok) {
+      await loadOverview();
+      onGamesChanged?.();
+      onToast("Sektor o'chirildi");
+    }
+  };
+
   return (
     <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-black/60 backdrop-blur-sm p-0 sm:p-4">
       <div className="w-full max-w-lg max-h-[92vh] flex flex-col rounded-t-3xl sm:rounded-3xl border border-slate-200 dark:border-white/10 bg-white dark:bg-[#131B2E] text-slate-900 dark:text-slate-100 shadow-2xl">
@@ -825,8 +980,8 @@ export function AdminSheet({
           </div>
         </div>
 
-        {/* 5 Simple Tabs */}
-        <div className="grid grid-cols-5 gap-1 border-b border-slate-200 dark:border-white/10 px-3 py-2.5">
+        {/* 6 Simple Tabs */}
+        <div className="grid grid-cols-6 gap-1 border-b border-slate-200 dark:border-white/10 px-2 py-2.5">
           <button
             type="button"
             onClick={() => setTab('books')}
@@ -859,6 +1014,17 @@ export function AdminSheet({
             }`}
           >
             <Award className="h-3.5 w-3.5" /> English
+          </button>
+          <button
+            type="button"
+            onClick={() => setTab('games')}
+            className={`flex items-center justify-center gap-1 rounded-xl py-2 text-[11px] font-semibold transition-colors ${
+              tab === 'games'
+                ? 'bg-emerald-500 text-slate-950'
+                : 'bg-slate-100 dark:bg-white/5 text-slate-600 dark:text-slate-300'
+            }`}
+          >
+            <Shield className="h-3.5 w-3.5" /> O'yin
           </button>
           <button
             type="button"
@@ -1128,6 +1294,69 @@ export function AdminSheet({
     }
   };
 
+  const handleAddPuzzle = async () => {
+    const word = puzzleWord.trim();
+    if (!word) {
+      onToast("So'zni kiriting");
+      return;
+    }
+    const res = await fetch('/api/admin/games/puzzles', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'x-telegram-init-data': initData },
+      body: JSON.stringify({
+        word,
+        hint: puzzleHint.trim(),
+        rewardLeaves: Math.max(0, Number(puzzleReward) || 20),
+      }),
+    });
+    if (res.ok) {
+      setPuzzleWord('');
+      setPuzzleHint('');
+      setPuzzleReward('20');
+      await loadOverview();
+      onGamesChanged?.();
+      onToast("✅ Yangi so'z o'yini qo'shildi!");
+    }
+  };
+
+  const handleDeletePuzzle = async (id: string) => {
+    const res = await fetch(`/api/admin/games/puzzles/${id}`, {
+      method: 'DELETE',
+      headers: { 'x-telegram-init-data': initData },
+    });
+    if (res.ok) {
+      await loadOverview();
+      onGamesChanged?.();
+      onToast("O'chirildi");
+    }
+  };
+
+  const handleAddSpinSegment = async () => {
+    const leaves = Math.max(1, Number(spinLeaves) || 10);
+    const res = await fetch('/api/admin/games/spin', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'x-telegram-init-data': initData },
+      body: JSON.stringify({ leaves, color: spinColor }),
+    });
+    if (res.ok) {
+      await loadOverview();
+      onGamesChanged?.();
+      onToast('✅ Baraban sektori qo‘shildi!');
+    }
+  };
+
+  const handleDeleteSpinSegment = async (id: string) => {
+    const res = await fetch(`/api/admin/games/spin/${id}`, {
+      method: 'DELETE',
+      headers: { 'x-telegram-init-data': initData },
+    });
+    if (res.ok) {
+      await loadOverview();
+      onGamesChanged?.();
+      onToast("Sektor o'chirildi");
+    }
+  };
+
   return (
                     <div
                       key={b.id}
@@ -1285,6 +1514,69 @@ export function AdminSheet({
       await loadOverview();
       onEnglishChanged?.();
       onToast("Dars o'chirildi");
+    }
+  };
+
+  const handleAddPuzzle = async () => {
+    const word = puzzleWord.trim();
+    if (!word) {
+      onToast("So'zni kiriting");
+      return;
+    }
+    const res = await fetch('/api/admin/games/puzzles', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'x-telegram-init-data': initData },
+      body: JSON.stringify({
+        word,
+        hint: puzzleHint.trim(),
+        rewardLeaves: Math.max(0, Number(puzzleReward) || 20),
+      }),
+    });
+    if (res.ok) {
+      setPuzzleWord('');
+      setPuzzleHint('');
+      setPuzzleReward('20');
+      await loadOverview();
+      onGamesChanged?.();
+      onToast("✅ Yangi so'z o'yini qo'shildi!");
+    }
+  };
+
+  const handleDeletePuzzle = async (id: string) => {
+    const res = await fetch(`/api/admin/games/puzzles/${id}`, {
+      method: 'DELETE',
+      headers: { 'x-telegram-init-data': initData },
+    });
+    if (res.ok) {
+      await loadOverview();
+      onGamesChanged?.();
+      onToast("O'chirildi");
+    }
+  };
+
+  const handleAddSpinSegment = async () => {
+    const leaves = Math.max(1, Number(spinLeaves) || 10);
+    const res = await fetch('/api/admin/games/spin', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'x-telegram-init-data': initData },
+      body: JSON.stringify({ leaves, color: spinColor }),
+    });
+    if (res.ok) {
+      await loadOverview();
+      onGamesChanged?.();
+      onToast('✅ Baraban sektori qo‘shildi!');
+    }
+  };
+
+  const handleDeleteSpinSegment = async (id: string) => {
+    const res = await fetch(`/api/admin/games/spin/${id}`, {
+      method: 'DELETE',
+      headers: { 'x-telegram-init-data': initData },
+    });
+    if (res.ok) {
+      await loadOverview();
+      onGamesChanged?.();
+      onToast("Sektor o'chirildi");
     }
   };
 
@@ -1670,6 +1962,69 @@ export function AdminSheet({
     }
   };
 
+  const handleAddPuzzle = async () => {
+    const word = puzzleWord.trim();
+    if (!word) {
+      onToast("So'zni kiriting");
+      return;
+    }
+    const res = await fetch('/api/admin/games/puzzles', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'x-telegram-init-data': initData },
+      body: JSON.stringify({
+        word,
+        hint: puzzleHint.trim(),
+        rewardLeaves: Math.max(0, Number(puzzleReward) || 20),
+      }),
+    });
+    if (res.ok) {
+      setPuzzleWord('');
+      setPuzzleHint('');
+      setPuzzleReward('20');
+      await loadOverview();
+      onGamesChanged?.();
+      onToast("✅ Yangi so'z o'yini qo'shildi!");
+    }
+  };
+
+  const handleDeletePuzzle = async (id: string) => {
+    const res = await fetch(`/api/admin/games/puzzles/${id}`, {
+      method: 'DELETE',
+      headers: { 'x-telegram-init-data': initData },
+    });
+    if (res.ok) {
+      await loadOverview();
+      onGamesChanged?.();
+      onToast("O'chirildi");
+    }
+  };
+
+  const handleAddSpinSegment = async () => {
+    const leaves = Math.max(1, Number(spinLeaves) || 10);
+    const res = await fetch('/api/admin/games/spin', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'x-telegram-init-data': initData },
+      body: JSON.stringify({ leaves, color: spinColor }),
+    });
+    if (res.ok) {
+      await loadOverview();
+      onGamesChanged?.();
+      onToast('✅ Baraban sektori qo‘shildi!');
+    }
+  };
+
+  const handleDeleteSpinSegment = async (id: string) => {
+    const res = await fetch(`/api/admin/games/spin/${id}`, {
+      method: 'DELETE',
+      headers: { 'x-telegram-init-data': initData },
+    });
+    if (res.ok) {
+      await loadOverview();
+      onGamesChanged?.();
+      onToast("Sektor o'chirildi");
+    }
+  };
+
   return (
                     <div
                       key={bt.id}
@@ -1838,6 +2193,123 @@ export function AdminSheet({
                 ))}
               </div>
             </>
+          )}
+
+          {tab === 'games' && (
+            <div className="space-y-4">
+              {/* Word Scramble */}
+              <div className="rounded-2xl border border-amber-500/25 bg-amber-500/5 p-3.5 space-y-2.5">
+                <span className="text-xs font-bold text-amber-600 dark:text-amber-400">
+                  🧩 So'z o'yini (Word Scramble)
+                </span>
+                <div className="grid grid-cols-2 gap-2">
+                  <input
+                    type="text"
+                    value={puzzleWord}
+                    onChange={(e) => setPuzzleWord(e.target.value)}
+                    placeholder="So'z (masalan: LIBRARY)"
+                    className="rounded-xl border border-slate-200 dark:border-white/10 bg-white dark:bg-[#0B101B] px-3 py-2 text-xs text-slate-900 dark:text-white"
+                  />
+                  <input
+                    type="number"
+                    value={puzzleReward}
+                    onChange={(e) => setPuzzleReward(e.target.value)}
+                    placeholder="Mukofot (💊)"
+                    className="rounded-xl border border-slate-200 dark:border-white/10 bg-white dark:bg-[#0B101B] px-3 py-2 text-xs text-slate-900 dark:text-white"
+                  />
+                </div>
+                <input
+                  type="text"
+                  value={puzzleHint}
+                  onChange={(e) => setPuzzleHint(e.target.value)}
+                  placeholder="Yordam (masalan: A quiet sanctuary full of books)"
+                  className="w-full rounded-xl border border-slate-200 dark:border-white/10 bg-white dark:bg-[#0B101B] px-3 py-2 text-xs text-slate-900 dark:text-white"
+                />
+                <button
+                  type="button"
+                  onClick={handleAddPuzzle}
+                  className="w-full rounded-xl bg-amber-500 py-2 text-xs font-bold text-slate-950 hover:bg-amber-400"
+                >
+                  So'z qo'shish
+                </button>
+                <div className="space-y-1.5 pt-1">
+                  {wordPuzzles.map((p) => (
+                    <div
+                      key={p.id}
+                      className="flex items-center justify-between rounded-xl border border-slate-200 dark:border-white/10 bg-white dark:bg-[#0B101B] px-3 py-2"
+                    >
+                      <div className="min-w-0">
+                        <p className="text-xs font-bold text-slate-900 dark:text-white">
+                          {p.word} <span className="text-amber-500">+{p.rewardLeaves} 💊</span>
+                        </p>
+                        <p className="truncate text-[11px] text-slate-500">{p.hint}</p>
+                      </div>
+                      <button
+                        type="button"
+                        onClick={() => handleDeletePuzzle(p.id)}
+                        className="rounded-lg p-1.5 text-rose-500 hover:bg-rose-500/10"
+                      >
+                        <Trash2 className="h-3.5 w-3.5" />
+                      </button>
+                    </div>
+                  ))}
+                </div>
+              </div>
+
+              {/* Lucky Spin */}
+              <div className="rounded-2xl border border-emerald-500/25 bg-emerald-500/5 p-3.5 space-y-2.5">
+                <span className="text-xs font-bold text-emerald-600 dark:text-emerald-400">
+                  🎡 Omadli baraban (Lucky Spin)
+                </span>
+                <div className="grid grid-cols-3 gap-2">
+                  <input
+                    type="number"
+                    value={spinLeaves}
+                    onChange={(e) => setSpinLeaves(e.target.value)}
+                    placeholder="Mukofot (💊)"
+                    className="rounded-xl border border-slate-200 dark:border-white/10 bg-white dark:bg-[#0B101B] px-3 py-2 text-xs text-slate-900 dark:text-white"
+                  />
+                  <input
+                    type="color"
+                    value={spinColor}
+                    onChange={(e) => setSpinColor(e.target.value)}
+                    className="h-9 w-full rounded-xl border border-slate-200 dark:border-white/10 bg-white dark:bg-[#0B101B] px-1 py-1"
+                  />
+                  <button
+                    type="button"
+                    onClick={handleAddSpinSegment}
+                    className="rounded-xl bg-emerald-500 py-2 text-xs font-bold text-slate-950 hover:bg-emerald-400"
+                  >
+                    Qo'shish
+                  </button>
+                </div>
+                <div className="grid grid-cols-2 gap-1.5 pt-1">
+                  {spinSegments.map((s) => (
+                    <div
+                      key={s.id}
+                      className="flex items-center justify-between rounded-xl border border-slate-200 dark:border-white/10 bg-white dark:bg-[#0B101B] px-2.5 py-1.5"
+                    >
+                      <div className="flex items-center gap-2">
+                        <span
+                          className="h-3 w-3 rounded-full"
+                          style={{ backgroundColor: s.color }}
+                        />
+                        <span className="text-xs font-bold text-slate-900 dark:text-white">
+                          {s.label}
+                        </span>
+                      </div>
+                      <button
+                        type="button"
+                        onClick={() => handleDeleteSpinSegment(s.id)}
+                        className="rounded-lg p-1 text-rose-500 hover:bg-rose-500/10"
+                      >
+                        <Trash2 className="h-3 w-3" />
+                      </button>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            </div>
           )}
 
           {tab === 'users' && (

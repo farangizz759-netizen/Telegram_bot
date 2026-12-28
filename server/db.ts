@@ -107,6 +107,22 @@ export interface EnglishLessonRecord {
   createdAt: string;
 }
 
+export interface WordPuzzleRecord {
+  id: string;
+  word: string;
+  scrambled: string;
+  hint: string;
+  rewardLeaves: number;
+  active: boolean;
+}
+
+export interface SpinSegmentRecord {
+  id: string;
+  label: string;
+  leaves: number;
+  color: string;
+}
+
 interface DbSchema {
   users: Record<string, UserRecord>;
   feedbacks: FeedbackRecord[];
@@ -115,6 +131,8 @@ interface DbSchema {
   sections: BattleSection[];
   battles: BattleRecord[];
   englishLessons: EnglishLessonRecord[];
+  wordPuzzles: WordPuzzleRecord[];
+  spinSegments: SpinSegmentRecord[];
   userBattleProgress: Record<string, Record<string, string[]>>;
 }
 
@@ -303,6 +321,23 @@ const SEED_ENGLISH_LESSONS: EnglishLessonRecord[] = [
   },
 ];
 
+const SEED_WORD_PUZZLES: WordPuzzleRecord[] = [
+  { id: 'wp-1', word: 'ALCHEMIST', scrambled: 'L C A H E M S I T', hint: 'A famous novel by Paulo Coelho', rewardLeaves: 20, active: true },
+  { id: 'wp-2', word: 'BOOKMARK', scrambled: 'O B K O M R A K', hint: 'Keeps your place inside a novel', rewardLeaves: 20, active: true },
+  { id: 'wp-3', word: 'CHAPTER', scrambled: 'H C A P E T R', hint: 'A main division of a book', rewardLeaves: 20, active: true },
+  { id: 'wp-4', word: 'WISDOM', scrambled: 'I W S D O M', hint: 'What deep reading builds over time', rewardLeaves: 20, active: true },
+  { id: 'wp-5', word: 'LIBRARY', scrambled: 'I L B R A R Y', hint: 'A quiet sanctuary full of books', rewardLeaves: 20, active: true },
+];
+
+const SEED_SPIN_SEGMENTS: SpinSegmentRecord[] = [
+  { id: 'sp-1', label: '+25 💊', leaves: 25, color: '#10B981' },
+  { id: 'sp-2', label: '+50 💊', leaves: 50, color: '#0F766E' },
+  { id: 'sp-3', label: '+100 💊', leaves: 100, color: '#F59E0B' },
+  { id: 'sp-4', label: '+15 💊', leaves: 15, color: '#1E293B' },
+  { id: 'sp-5', label: '+200 💊', leaves: 200, color: '#8B5CF6' },
+  { id: 'sp-6', label: '+10 💊', leaves: 10, color: '#334155' },
+];
+
 function ensureDb(): DbSchema {
   if (!fs.existsSync(DATA_DIR)) {
     fs.mkdirSync(DATA_DIR, { recursive: true });
@@ -316,6 +351,8 @@ function ensureDb(): DbSchema {
       sections: [...SEED_SECTIONS],
       battles: [...SEED_BATTLES],
       englishLessons: [...SEED_ENGLISH_LESSONS],
+      wordPuzzles: [...SEED_WORD_PUZZLES],
+      spinSegments: [...SEED_SPIN_SEGMENTS],
       userBattleProgress: {},
     };
     fs.writeFileSync(DB_PATH, JSON.stringify(initial, null, 2), 'utf-8');
@@ -339,6 +376,14 @@ function ensureDb(): DbSchema {
       parsed.englishLessons && parsed.englishLessons.length > 0
         ? parsed.englishLessons
         : [...SEED_ENGLISH_LESSONS];
+    const wordPuzzles =
+      parsed.wordPuzzles && parsed.wordPuzzles.length > 0
+        ? parsed.wordPuzzles
+        : [...SEED_WORD_PUZZLES];
+    const spinSegments =
+      parsed.spinSegments && parsed.spinSegments.length > 0
+        ? parsed.spinSegments
+        : [...SEED_SPIN_SEGMENTS];
     return {
       users: parsed.users ?? {},
       feedbacks: parsed.feedbacks ?? [],
@@ -347,6 +392,8 @@ function ensureDb(): DbSchema {
       sections,
       battles,
       englishLessons,
+      wordPuzzles,
+      spinSegments,
       userBattleProgress: parsed.userBattleProgress ?? {},
     };
   } catch {
@@ -974,6 +1021,76 @@ export function deleteEnglishLesson(id: string): boolean {
   const prevLen = db.englishLessons.length;
   db.englishLessons = db.englishLessons.filter((l) => l.id !== id);
   if (db.englishLessons.length === prevLen) return false;
+  saveDb(db);
+  return true;
+}
+
+export function getWordPuzzles(includeInactive = false): WordPuzzleRecord[] {
+  const db = ensureDb();
+  return includeInactive ? db.wordPuzzles : db.wordPuzzles.filter((p) => p.active);
+}
+
+export function createWordPuzzle(input: {
+  word: string;
+  hint: string;
+  rewardLeaves: number;
+}): WordPuzzleRecord {
+  const db = ensureDb();
+  const cleanWord = input.word.trim().toUpperCase().replace(/[^A-Z]/g, '');
+  const letters = cleanWord.split('');
+  for (let i = letters.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [letters[i], letters[j]] = [letters[j], letters[i]];
+  }
+  const puzzle: WordPuzzleRecord = {
+    id: `wp-${Date.now()}`,
+    word: cleanWord,
+    scrambled: letters.join(' '),
+    hint: input.hint.trim(),
+    rewardLeaves: Number.isFinite(input.rewardLeaves) ? input.rewardLeaves : 20,
+    active: true,
+  };
+  db.wordPuzzles.push(puzzle);
+  saveDb(db);
+  return puzzle;
+}
+
+export function deleteWordPuzzle(id: string): boolean {
+  const db = ensureDb();
+  const prevLen = db.wordPuzzles.length;
+  db.wordPuzzles = db.wordPuzzles.filter((p) => p.id !== id);
+  if (db.wordPuzzles.length === prevLen) return false;
+  saveDb(db);
+  return true;
+}
+
+export function getSpinSegments(): SpinSegmentRecord[] {
+  const db = ensureDb();
+  return db.spinSegments;
+}
+
+export function createSpinSegment(input: {
+  leaves: number;
+  color?: string;
+}): SpinSegmentRecord {
+  const db = ensureDb();
+  const leaves = Math.max(1, Number(input.leaves) || 10);
+  const seg: SpinSegmentRecord = {
+    id: `sp-${Date.now()}`,
+    label: `+${leaves} 💊`,
+    leaves,
+    color: input.color || '#10B981',
+  };
+  db.spinSegments.push(seg);
+  saveDb(db);
+  return seg;
+}
+
+export function deleteSpinSegment(id: string): boolean {
+  const db = ensureDb();
+  const prevLen = db.spinSegments.length;
+  db.spinSegments = db.spinSegments.filter((s) => s.id !== id);
+  if (db.spinSegments.length === prevLen) return false;
   saveDb(db);
   return true;
 }

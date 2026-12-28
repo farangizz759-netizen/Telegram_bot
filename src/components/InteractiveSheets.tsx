@@ -74,6 +74,19 @@ interface InteractiveSheetsProps {
     vocabulary: string[];
     rewardLeaves?: number;
   }[];
+  wordPuzzles?: {
+    id?: string;
+    word: string;
+    scrambled: string;
+    hint: string;
+    rewardLeaves?: number;
+  }[];
+  spinSegments?: {
+    id?: string;
+    label: string;
+    leaves: number;
+    color: string;
+  }[];
   battleProgress?: Record<string, string[]>;
   onCompleteBattle?: (
     battleId: string,
@@ -119,6 +132,8 @@ export function InteractiveSheets({
   battleSections = [],
   serverBattles = [],
   englishLessons = [],
+  wordPuzzles = [],
+  spinSegments = [],
   battleProgress = {},
   onCompleteBattle,
   dailyGoalMinutes,
@@ -208,7 +223,9 @@ export function InteractiveSheets({
       : QUIZ_QUESTIONS;
   const safeQuizIdx = Math.min(quizIndex, battleQuestions.length - 1);
   const currentQuiz = battleQuestions[safeQuizIdx] || battleQuestions[0];
-  const currentPuzzle = WORD_PUZZLES[puzzleIdx];
+  const activePuzzles = wordPuzzles.length > 0 ? wordPuzzles : WORD_PUZZLES;
+  const activeSpinSegments = spinSegments.length > 0 ? spinSegments : SPIN_SEGMENTS;
+  const currentPuzzle = activePuzzles[puzzleIdx % activePuzzles.length];
 
   const handleAnswerQuiz = (optionIdx: number) => {
     if (selectedOption !== null) return;
@@ -258,7 +275,7 @@ export function InteractiveSheets({
     if (spinning || spinUsed) return;
     setSpinning(true);
     setSpinPrize(null);
-    const segCount = SPIN_SEGMENTS.length;
+    const segCount = activeSpinSegments.length;
     const winningIdx = Math.floor(Math.random() * segCount);
     const segmentAngle = 360 / segCount;
     const targetOffset = 360 - (winningIdx * segmentAngle + segmentAngle / 2);
@@ -266,7 +283,7 @@ export function InteractiveSheets({
     setWheelRotation(newRotation);
 
     setTimeout(() => {
-      const won = SPIN_SEGMENTS[winningIdx];
+      const won = activeSpinSegments[winningIdx];
       setSpinning(false);
       setSpinPrize(won.label);
       onMarkSpinUsed();
@@ -292,9 +309,9 @@ export function InteractiveSheets({
     reader: activeBook ? activeBook.title : 'Moonlight Reader',
   };
 
-  const conicStops = SPIN_SEGMENTS.map((seg, i) => {
-    const start = (i * 100) / SPIN_SEGMENTS.length;
-    const end = ((i + 1) * 100) / SPIN_SEGMENTS.length;
+  const conicStops = activeSpinSegments.map((seg, i) => {
+    const start = (i * 100) / activeSpinSegments.length;
+    const end = ((i + 1) * 100) / activeSpinSegments.length;
     return `${seg.color} ${start}% ${end}%`;
   }).join(', ');
 
@@ -684,7 +701,7 @@ export function InteractiveSheets({
                   <button
                     type="button"
                     onClick={() => {
-                      setPuzzleIdx((i) => (i + 1) % WORD_PUZZLES.length);
+                      setPuzzleIdx((i) => (i + 1) % activePuzzles.length);
                       setGuess('');
                       setPuzzleSolved(false);
                     }}
@@ -723,8 +740,8 @@ export function InteractiveSheets({
                     transition: 'transform 3s cubic-bezier(0.16, 1, 0.3, 1)',
                   }}
                 >
-                  {SPIN_SEGMENTS.map((seg, idx) => {
-                    const angle = idx * (360 / SPIN_SEGMENTS.length) + 30;
+                  {activeSpinSegments.map((seg, idx) => {
+                    const angle = idx * (360 / activeSpinSegments.length) + (180 / activeSpinSegments.length);
                     return (
                       <div
                         key={seg.label + idx}
